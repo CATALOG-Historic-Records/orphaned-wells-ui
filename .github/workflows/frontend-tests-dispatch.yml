@@ -108,20 +108,11 @@ jobs:
       - name: Install JS dependencies
         run: npm clean-install
 
-      - name: Set up Chrome 157
-        id: setup-chrome
-        uses: browser-actions/setup-chrome@v2
-        with:
-          # Chrome 158+ rejects Cypress 13's Storage.clearDataForOrigin({ origin: '*' })
-          # between specs with "* is not a valid URL" (cypress-io/cypress#35195).
-          chrome-version: "157"
-
       - name: Configure test environment
         env:
           BACKEND_IMAGE: ${{ inputs.backend_image }}
           BACKEND_MODE: ${{ inputs.backend_mode }}
           BACKEND_SOURCE_PATH: ${{ inputs.backend_source_path }}
-          E2E_BROWSER: ${{ steps.setup-chrome.outputs.chrome-path }}
         run: |
           cp deployment/.env.e2e.example deployment/.env.e2e
 
@@ -139,7 +130,6 @@ jobs:
           set_env deployment/.env.e2e BACKEND_MODE "$BACKEND_MODE"
           set_env deployment/.env.e2e BACKEND_IMAGE "$BACKEND_IMAGE"
           set_env deployment/.env.e2e BACKEND_DIR "../${BACKEND_SOURCE_PATH}"
-          set_env deployment/.env.e2e E2E_BROWSER "$E2E_BROWSER"
           set_env deployment/.env.e2e REACT_APP_BACKEND_URL http://localhost:8002
           set_env deployment/.env.e2e REACT_APP_COLLABORATOR isgs
           set_env deployment/.env.e2e REACT_APP_GOOGLE_CLIENTID cypress-test-client-id.apps.googleusercontent.com

@@ -15,18 +15,13 @@ const cypressBin = path.join(
   process.platform === "win32" ? "cypress.cmd" : "cypress"
 );
 
-const e2eEnvFile = fs.existsSync(envFile) ? envFile : envExampleFile;
-const e2eEnv = parseEnvFile(e2eEnvFile);
-const childEnv = { ...process.env };
-const ciBrowser = childEnv.E2E_BROWSER || e2eEnv.E2E_BROWSER || "chrome";
-
 const commands = {
   open: ["open"],
   run: ["run"],
   full: ["run"],
-  ci: ["run", "--browser", ciBrowser],
+  ci: ["run", "--browser", "chrome"],
   smoke: ["run", "--spec", "cypress/e2e/smoke.cy.js,cypress/e2e/auth-gates.cy.js"],
-  "schema-modes": ["run", "--browser", ciBrowser, "--spec", "cypress/e2e/schema-mode-loading.cy.js"],
+  "schema-modes": ["run", "--browser", "chrome", "--spec", "cypress/e2e/schema-mode-loading.cy.js"],
 };
 
 const [commandName = "full", ...extraArgs] = process.argv.slice(2);
@@ -41,6 +36,10 @@ if (!fs.existsSync(cypressBin)) {
   console.error("Cypress binary not found. Run npm install before running E2E tests.");
   process.exit(1);
 }
+
+const e2eEnvFile = fs.existsSync(envFile) ? envFile : envExampleFile;
+const e2eEnv = parseEnvFile(e2eEnvFile);
+const childEnv = { ...process.env };
 
 setDefault("CYPRESS_BASE_URL", `http://localhost:${e2eEnv.FRONTEND_HOST_PORT || "3001"}`);
 setDefault("CYPRESS_BACKEND_URL", `http://localhost:${e2eEnv.BACKEND_HOST_PORT || "8002"}`);
