@@ -13,3 +13,6 @@ dispatch:
 
   - url: "rrc.uow-carbon.org/*"
     service: rrc-uow
+
+  - url: "wv.uow-carbon.org/*"
+    service: wv-uow
